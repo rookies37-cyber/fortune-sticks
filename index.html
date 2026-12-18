@@ -608,6 +608,109 @@ html,body{overflow-x:clip}
  .patternStrip{margin-top:220px}
  .soundToggle{top:164px;left:104px}
 }
+
+/* ===== v5 layout recomposition (same Japanese palette) =====
+   One centred column grid: header / systems / pray / controls /
+   stage / meter / status share the same edges. Stage height and
+   tube scale follow viewport height so the first screen always
+   shows the buttons and the whole tube without scrolling. */
+:root{--ts:1}
+@media (max-height:860px){:root{--ts:.94}}
+@media (max-height:800px){:root{--ts:.88}}
+@media (max-height:740px){:root{--ts:.80}}
+@media (max-height:680px){:root{--ts:.72}}
+@media (max-height:620px){:root{--ts:.64}}
+body{padding-bottom:0}
+.wrap{display:flex;flex-direction:column;max-width:560px;min-height:100dvh;
+ padding:14px 18px max(30px,calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))))}
+.wrap::before,.wrap::after{display:none}
+/* header: centred title, lanterns flanking, sound toggle top-right */
+.lantern{top:46px;width:40px;height:50px;z-index:3}
+.lantern.L{left:18px}.lantern.R{right:18px}
+.lantern b{font-size:18px}
+.lantern i{height:20px}
+.soundToggle{top:2px;left:auto;right:18px;z-index:6}
+h1{position:relative;top:auto;right:auto;margin:8px 0 4px;
+ display:flex;align-items:center;justify-content:center;gap:4px;
+ writing-mode:horizontal-tb;font-size:clamp(32px,9vw,40px);
+ letter-spacing:.30em;text-indent:0;line-height:1.25;text-align:center}
+h1::after{display:inline-block;flex:none;width:12px;height:12px;margin:0 0 0 2px;border-radius:3px}
+.sub{position:relative;top:auto;left:auto;margin:0;
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ writing-mode:horizontal-tb;font-size:13px;letter-spacing:.34em;text-indent:.34em;line-height:1.6}
+.sub::before,.sub::after{width:38px;height:1px;margin:0;
+ background:linear-gradient(90deg,transparent,rgba(30,74,102,.55))}
+.sub::after{background:linear-gradient(90deg,rgba(30,74,102,.55),transparent)}
+.patternStrip{width:100%;max-width:none;height:16px;margin:12px 0 14px;background-size:32px 16px}
+/* systems / pray / controls on the same grid */
+.systems{gap:12px}
+.sys{padding:11px 8px;min-height:64px}
+.sys strong{font-size:16.5px}
+.pray{margin:14px 4px 0;font-size:14.5px;line-height:1.8}
+.controls{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin:14px 0 0}
+.btn{min-height:48px;padding:10px 12px;font-size:14.5px}
+.btn.primary{font-size:17px;letter-spacing:.42em;text-indent:.42em;padding:10px 12px}
+/* stage: flexible height, tube scaled to fit, sun centred behind */
+.stage{flex:1 1 auto;height:auto;min-height:calc(412px*var(--ts));
+ max-height:calc(470px*var(--ts));margin-top:6px}
+.stage::before{content:"";position:absolute;z-index:0;pointer-events:none;
+ left:50%;top:3%;transform:translateX(-50%);
+ width:min(302px,80vw);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,rgba(207,58,31,.14) 0 58%,rgba(233,168,28,.10) 72%,transparent 74%);
+ box-shadow:inset 0 0 0 1px rgba(30,74,102,.16)}
+.arch{top:4px;bottom:0;height:auto;width:min(332px,87vw)}
+.halo{width:252px;height:252px;top:5%;bottom:auto}
+.tubeWrap{scale:var(--ts);transform-origin:50% 97%}
+.shadow{width:calc(232px*var(--ts))}
+.fu{top:70px}.fu.f1{left:3%}.fu.f2{right:3%}
+.cloud.c1{left:0;top:128px;width:64px}
+.cloud.c2{right:0;top:158px;width:54px}
+.cloud.c3{display:none}
+.candles{bottom:2px;padding:0 3%}
+.candle{height:48px}
+.smoke.s1{left:13%}.smoke.s2{right:12%}
+/* drawn lot: sized with the tube, pops clear of the sticks, on top */
+.fly{bottom:calc(196px*var(--ts));height:calc(176px*var(--ts));
+ width:calc(16px*var(--ts));margin-left:calc(-8px*var(--ts))}
+@keyframes flyout{
+ 0%{opacity:0;transform:translateY(calc(112px*var(--ts))) rotate(0)}
+ 16%{opacity:1}
+ 46%{transform:translateY(calc(-92px*var(--ts))) rotate(-13deg)}
+ 70%{transform:translateY(calc(-56px*var(--ts))) rotate(7deg)}
+ 100%{opacity:1;transform:translateY(calc(-66px*var(--ts))) rotate(0)}}
+/* meter / status aligned to grid */
+.meter{width:100%;max-width:none;margin-top:12px}
+.meter .lab{margin-bottom:6px}
+.status{margin-top:9px;min-height:22px}
+.hint{max-width:452px;margin:18px auto 0}
+footer{margin-top:auto;padding-top:30px}
+/* result + grade reveal tidied onto the same column */
+.result{margin-top:28px;padding:46px 26px 28px}
+.result .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result .actions .btn{min-height:48px}
+.gradeCard{max-width:400px}
+.sealWrap{width:min(186px,56vw)}
+.gradeCard .openBtn{width:min(300px,82vw)}
+@media (max-width:520px){
+ .wrap{padding-left:16px;padding-right:16px}
+ .lantern.L{left:16px}.lantern.R{right:16px}
+ .soundToggle{right:16px}
+ .result{padding:44px 20px 24px}
+}
+@media (min-width:700px) and (min-height:980px){:root{--ts:1.1}}
+
+/* v5.1: meter track back to washi hairline; no line under the arch */
+.meter .bar{height:8px;background:rgba(253,250,240,.85);
+ border:1px solid rgba(35,38,43,.28);box-shadow:inset 0 1px 3px rgba(90,70,30,.2)}
+.arch{border-bottom:none}
+
+/* v5.2: clear air between button row and tallest stick tips */
+.pray{margin-top:12px}
+.controls{margin-top:12px}
+.stage{margin-top:12px;min-height:calc(422px*var(--ts))}
+
+/* v5.3: single result action centred on the column */
+.result .actions{grid-template-columns:minmax(0,248px);justify-content:center}
 </style>
 </head>
 <body>
