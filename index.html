@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>搖籤筒</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Serif+TC:wght@600;800;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 :root{--bg:#1c0705;--red:#8e1f16;--red2:#b93324;--gold:#e8b64c;--gold2:#f6d98a;--paper:#f7ead0;--ink:#3a2110;--mut:#d8b98a}
@@ -370,6 +370,244 @@ h1{background:linear-gradient(100deg,#e9cf92 18%,#f9ecc4 38%,#d9ae64 55%,#eed49a
 .soundToggle .knob{width:12px;height:12px;top:2px;left:2px}
 .soundToggle[aria-checked="true"] .knob{transform:translateX(14px)}
 @media (prefers-reduced-motion:reduce){.soundToggle{animation:none}}
+
+/* ===== v3.3 drawn lot always on top, never obscured =====
+   Layer order: page chrome (lanterns/controls/sound z<=6)
+   < confetti canvas #fx (z70) < stage + flying lot (z80)
+   < opened lot paper .result (z85) < grade reveal overlay (z95). */
+.stage{z-index:80}
+.fly{z-index:60;bottom:212px;width:17px;height:182px;margin-left:-8.5px;
+ box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1.5px rgba(122,77,24,.55),0 0 34px rgba(255,196,80,.85)}
+.fly::after{content:"";position:absolute;left:0;right:0;top:26px;height:9px;background:linear-gradient(90deg,#8e2817,#c14427 50%,#8e2817)}
+@keyframes flyout{
+ 0%{opacity:0;transform:translateY(118px) rotate(0)}
+ 16%{opacity:1}
+ 46%{transform:translateY(-122px) rotate(-13deg)}
+ 70%{transform:translateY(-88px) rotate(7deg)}
+ 100%{opacity:1;transform:translateY(-98px) rotate(0)}}
+.result{z-index:85;scroll-margin-top:14px}
+.result .sheet{position:relative;z-index:1}
+.gradeOverlay{z-index:95;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gradeCard{margin:auto}
+.sealWrap{width:min(196px,58vw);height:auto;aspect-ratio:1}
+.seal{width:100%;height:100%;font-size:clamp(54px,19vw,78px)}
+@media (max-height:640px){
+ .gradeCard .gLead{margin:6px 0 14px}
+ .sealWrap{width:min(150px,52vw)}
+ .seal{font-size:clamp(46px,15vw,62px)}
+ .gradeCard .gMean{margin:16px 0 4px}
+ .gradeCard .gActions{margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){.fly.go{animation-duration:.01s}}
+
+/* ===== v4 Japanese design system =====
+   生成り kinari / 墨 sumi / 朱 shu / 藍 ai / 山吹 yamabuki / 若竹 wakatake.
+   Ma (negative space), asymmetry, hairlines, circle, vertical title,
+   washi texture, seigaiha hairline pattern, vermilion seal. */
+:root{
+ --kinari:#f6f0df;--kinari2:#fdfaf0;--sumi:#23262b;--sumi2:#4a4d52;
+ --shu:#cf3a1f;--shu2:#a82c14;--ai:#1e4a66;--ai2:#2c6484;
+ --yamabuki:#e9a81c;--kincha:#b3873c;--wakatake:#6f9c7d;--matcha:#7d9b57;
+ --line:rgba(35,38,43,.22);--gold:var(--kincha);--gold2:var(--ai);
+ --paper:var(--sumi);--mut:#6d6a5e;--bg:var(--kinari);--red:var(--shu);--red2:var(--shu2);
+}
+body{color:var(--sumi);font-family:"Zen Kaku Gothic New","Noto Sans TC",system-ui,sans-serif;
+ background:
+  radial-gradient(560px 380px at 88% -80px,rgba(233,168,28,.20),transparent 66%),
+  radial-gradient(680px 520px at 6% 34%,rgba(30,74,102,.10),transparent 68%),
+  repeating-linear-gradient(0deg,rgba(35,38,43,.018) 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(90deg,rgba(35,38,43,.014) 0 1px,transparent 1px 7px),
+  linear-gradient(180deg,#faf4e2 0%,var(--kinari) 42%,#f1e7cd 100%)}
+.wrap{max-width:640px;padding:22px 20px 52px}
+/* 日の丸 circle, off-centre behind the stage */
+.wrap::before{content:"";position:absolute;z-index:0;pointer-events:none;
+ top:392px;right:0;width:360px;height:360px;border-radius:50%;
+ background:radial-gradient(circle,rgba(207,58,31,.15) 0 58%,rgba(233,168,28,.10) 72%,transparent 74%);
+ box-shadow:inset 0 0 0 1px rgba(30,74,102,.16)}
+.wrap::after{content:"";position:absolute;z-index:0;pointer-events:none;
+ top:236px;left:26px;width:1px;height:520px;
+ background:linear-gradient(180deg,transparent,rgba(30,74,102,.28) 18%,rgba(30,74,102,.28) 82%,transparent)}
+/* white paper lanterns 白提燈 */
+.lantern{top:12px;width:46px;height:58px;z-index:3;
+ background:repeating-linear-gradient(90deg,rgba(35,38,43,.13) 0 1px,transparent 1px 7px),
+  radial-gradient(ellipse at 50% 40%,#fffdf4,#f3ead2 64%,#e2d3ac);
+ box-shadow:0 10px 26px rgba(90,70,30,.20),0 0 34px 4px rgba(255,214,130,.45),inset 0 0 16px rgba(160,125,60,.28)}
+.lantern::before,.lantern::after{background:var(--sumi)}
+.lantern b{font-family:"Shippori Mincho","Noto Serif TC",serif;color:var(--shu);text-shadow:none;font-size:21px}
+.lantern i{background:linear-gradient(var(--shu),transparent)}
+.lantern.L{left:12px}.lantern.R{right:12px}
+/* vertical title 縱書, asymmetric right; subtitle vertical left */
+h1{position:absolute;z-index:3;top:24px;right:76px;margin:0;
+ writing-mode:vertical-rl;text-orientation:upright;
+ font-family:"Shippori Mincho","Noto Serif TC",serif;font-weight:800;
+ font-size:46px;letter-spacing:.30em;text-indent:0;line-height:1.15;
+ background:none;-webkit-background-clip:initial;background-clip:initial;
+ color:var(--sumi);-webkit-text-fill-color:var(--sumi);filter:none;
+ animation:enterUp .9s var(--ease) both}
+h1::after{content:"";display:block;width:14px;height:14px;margin:14px auto 0;border-radius:3px;
+ background:var(--shu);box-shadow:inset 0 0 0 2px rgba(253,250,240,.85)}
+.sub{position:absolute;z-index:3;top:36px;left:74px;margin:0;
+ writing-mode:vertical-rl;letter-spacing:.42em;text-indent:0;
+ font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:14px;color:var(--ai)}
+.sub::before,.sub::after{width:1px;height:42px;margin:10px auto;
+ background:linear-gradient(180deg,transparent,rgba(30,74,102,.55))}
+.sub::after{background:linear-gradient(180deg,rgba(30,74,102,.55),transparent)}
+.soundToggle{top:164px;left:16px;right:auto;z-index:6;color:var(--ai);
+ background:rgba(253,250,240,.92);border:1px solid var(--line);
+ box-shadow:0 6px 16px rgba(80,64,30,.16)}
+.soundToggle[aria-checked="true"] .track{background:var(--ai);border-color:var(--ai)}
+.soundToggle[aria-checked="true"] .knob{background:linear-gradient(180deg,#fffdf4,#e9dfc4)}
+.soundToggle[aria-checked="false"]{color:#9a9584}
+/* seigaiha 青海波 hairline strip under the header */
+.patternStrip{height:18px;max-width:420px;margin:206px auto 20px;opacity:.55;
+ background-size:36px 18px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cg fill='none' stroke='%231e4a66' stroke-width='1'%3E%3Ccircle cx='0' cy='18' r='17'/%3E%3Ccircle cx='0' cy='18' r='12'/%3E%3Ccircle cx='0' cy='18' r='7'/%3E%3Ccircle cx='36' cy='18' r='17'/%3E%3Ccircle cx='36' cy='18' r='12'/%3E%3Ccircle cx='36' cy='18' r='7'/%3E%3Ccircle cx='18' cy='9' r='17'/%3E%3Ccircle cx='18' cy='9' r='12'/%3E%3Ccircle cx='18' cy='9' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+/* system cards: washi white, hairline; selected = ai indigo */
+.systems{gap:12px}
+.sys{border:1px solid var(--line);border-radius:4px;padding:13px 10px;color:var(--sumi);
+ background:linear-gradient(180deg,var(--kinari2),#f8f1dc);
+ box-shadow:0 4px 14px rgba(90,70,30,.10)}
+.sys strong{font-family:"Shippori Mincho","Noto Serif TC",serif;font-size:16.5px;letter-spacing:.12em}
+.sys span{color:var(--mut)}
+.sys[aria-pressed="true"]{background:linear-gradient(180deg,var(--ai2),var(--ai));
+ border-color:var(--ai);color:#fdfaf0;box-shadow:0 10px 24px rgba(30,74,102,.32)}
+.sys[aria-pressed="true"] span{color:#cfe0ea}
+.pray{position:relative;z-index:2;color:var(--sumi2);font-size:14.5px}
+.pray b{color:var(--shu)}
+/* controls: shu primary, indigo outline secondary */
+.controls{position:relative;z-index:2}
+.btn{border:1px solid rgba(30,74,102,.45);background:rgba(253,250,240,.92);color:var(--ai);
+ box-shadow:0 4px 14px rgba(90,70,30,.12)}
+.btn.primary{background:linear-gradient(180deg,#dd4a28,var(--shu2));border-color:var(--shu2);
+ color:#fff8ea;font-family:"Shippori Mincho","Noto Serif TC",serif;
+ box-shadow:0 10px 24px rgba(207,58,31,.34);animation:none}
+/* stage: enso-like hairline arch + pale sun halo */
+.arch{border:1px solid rgba(30,74,102,.34);
+ box-shadow:inset 0 0 0 6px rgba(246,240,223,.5),inset 0 0 0 7px rgba(30,74,102,.14);
+ background:radial-gradient(ellipse 76% 56% at 50% 38%,rgba(233,168,28,.14),transparent 70%)}
+.halo{background:radial-gradient(circle,rgba(233,168,28,.26),rgba(233,168,28,.08) 48%,transparent 68%)}
+.cloud{opacity:.5}
+.cloud path{stroke:var(--ai)!important;stroke-width:1.6!important}
+.fu{background:var(--shu);border:1px solid rgba(253,250,240,.9);border-radius:4px;
+ box-shadow:0 6px 14px rgba(120,40,20,.28)}
+.fu span{color:#fff8ea;font-family:"Shippori Mincho","Noto Serif TC",serif}
+.dust i{background:radial-gradient(circle,rgba(255,244,205,.95),rgba(233,168,28,.5) 58%,transparent 72%)}
+.smoke{background:radial-gradient(ellipse,rgba(255,255,250,.55),transparent 70%)}
+.ingot{display:none}
+/* candles softened: cream wax, shu band */
+.candle{background:linear-gradient(90deg,#d9c9a4,#fdf6e0 45%,#fffdf4 58%,#c9b586);
+ box-shadow:0 6px 14px rgba(90,70,30,.25),inset 0 -14px 0 rgba(207,58,31,.85)}
+.candle::before{box-shadow:0 0 20px 7px rgba(255,190,80,.5)}
+.candle::after{background:radial-gradient(ellipse at 50% 38%,#8a6a38,#5d4a26 62%,#3c2f16)}
+.candle .haloC{background:radial-gradient(circle,rgba(255,205,110,.42),rgba(255,180,80,.12) 52%,transparent 70%)}
+.shadow{background:radial-gradient(ellipse,rgba(70,54,24,.38),transparent 70%)}
+/* bamboo tube 竹筒原色 + shu label */
+.tube{background:
+ repeating-linear-gradient(0deg,rgba(110,80,34,.20) 0 2px,transparent 2px 58px),
+ repeating-linear-gradient(93deg,rgba(110,80,34,.13) 0 1px,transparent 1px 10px),
+ linear-gradient(90deg,#a97f42 0%,#d9b878 16%,#eed49e 36%,#dcbd7e 54%,#b98f4e 78%,#8a6530 100%);
+ box-shadow:inset 0 -30px 38px rgba(90,60,18,.38),inset 0 12px 18px rgba(255,246,214,.5),
+  inset 16px 0 26px rgba(255,240,200,.22),inset -18px 0 28px rgba(90,60,18,.26),
+  0 24px 38px rgba(90,64,26,.30)}
+.tube::before{background:radial-gradient(ellipse at 50% 46%,#3a2a12 52%,#8a6530 72%,#dcbd7e 92%,#a97f42)}
+.tube::after{background:linear-gradient(180deg,transparent,rgba(110,80,34,.14) 48%,transparent)}
+.band{background:linear-gradient(180deg,#dd4a28,var(--shu2));border:1px solid rgba(253,250,240,.9);
+ border-radius:4px;box-shadow:0 8px 18px rgba(140,44,20,.34),inset 0 0 0 3px rgba(168,44,20,.9),inset 0 0 0 4px rgba(253,250,240,.55)}
+.band .temple,.band .qian{font-family:"Shippori Mincho","Noto Serif TC",serif;color:#fff8ea}
+.stick{background:linear-gradient(90deg,#c39a58,#f0d9a4 45%,#cfa968)}
+.stick:nth-child(3n){background:linear-gradient(90deg,#b98f4e,#e8cf96 45%,#c39a58)}
+.stick:nth-child(4n){background:linear-gradient(90deg,#cfa968,#f6e3b4 45%,#dcbd7e)}
+.stick::before{background:var(--shu)}
+.fly{background:linear-gradient(90deg,#c39a58,#f8e7ba 45%,#cfa968);
+ box-shadow:0 14px 30px rgba(90,64,26,.4),0 0 0 1.5px rgba(138,101,48,.55),0 0 34px rgba(233,168,28,.75)}
+.fly::before{background:var(--shu)}
+.fly::after{background:linear-gradient(90deg,var(--shu2),#dd4a28 50%,var(--shu2))}
+/* meter + status */
+.meter{position:relative;z-index:2}
+.meter .lab{color:var(--mut)}
+.bar{border:1px solid rgba(35,38,43,.28);background:rgba(253,250,240,.85);box-shadow:inset 0 1px 3px rgba(90,70,30,.2)}
+.bar i{background:linear-gradient(90deg,var(--wakatake),var(--ai2) 45%,var(--yamabuki) 78%,var(--shu));
+ box-shadow:0 0 10px rgba(233,168,28,.5)}
+.status{position:relative;z-index:2;color:var(--ai);font-family:"Shippori Mincho","Noto Serif TC",serif}
+.hint{position:relative;z-index:2;color:#8a8574}
+/* result: washi lot paper */
+.result{color:var(--sumi);border-radius:6px;
+ background:repeating-linear-gradient(0deg,rgba(35,38,43,.016) 0 1px,transparent 1px 5px),
+  radial-gradient(420px 200px at 50% 0%,rgba(255,255,250,.8),transparent 70%),
+  linear-gradient(180deg,#fdfaf0,#f8f0da 62%,#f2e5c6);
+ box-shadow:0 24px 48px rgba(90,64,26,.30),inset 0 0 0 1px rgba(35,38,43,.3),
+  inset 0 0 0 7px #fdfaf0,inset 0 0 0 8px rgba(30,74,102,.4)}
+.result::before{opacity:.5;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='18' viewBox='0 0 36 18'%3E%3Cg fill='none' stroke='%231e4a66' stroke-width='1'%3E%3Ccircle cx='0' cy='18' r='17'/%3E%3Ccircle cx='0' cy='18' r='12'/%3E%3Ccircle cx='0' cy='18' r='7'/%3E%3Ccircle cx='36' cy='18' r='17'/%3E%3Ccircle cx='36' cy='18' r='12'/%3E%3Ccircle cx='36' cy='18' r='7'/%3E%3Ccircle cx='18' cy='9' r='17'/%3E%3Ccircle cx='18' cy='9' r='12'/%3E%3Ccircle cx='18' cy='9' r='7'/%3E%3C/g%3E%3C/svg%3E");
+ background-size:36px 18px;height:18px}
+.result .from{color:var(--ai);font-family:"Shippori Mincho","Noto Serif TC",serif}
+.result .num{color:var(--sumi);font-family:"Shippori Mincho","Noto Serif TC",serif}
+.result .meta{color:var(--mut)}
+.poem{color:var(--sumi);font-family:"Shippori Mincho","Noto Serif TC",serif}
+.story{color:var(--shu)}
+.result h3{color:var(--ai);font-family:"Shippori Mincho","Noto Serif TC",serif;border-top:1px solid rgba(30,74,102,.35)}
+.result .explain{color:var(--sumi2)}
+.cat{background:rgba(255,255,250,.7)!important;border:1px solid rgba(30,74,102,.28);border-radius:4px;color:var(--sumi2)}
+.cat b{color:var(--shu)}
+.sheet{border:1px solid rgba(35,38,43,.3);border-radius:4px;box-shadow:0 8px 22px rgba(90,64,26,.25)}
+.sheetNote{color:var(--mut)}
+.result .btn{background:#fffdf4;color:var(--ai);border-color:rgba(30,74,102,.45)}
+.result .btn.primary{background:linear-gradient(180deg,#dd4a28,var(--shu2));color:#fff8ea;border-color:var(--shu2)}
+.gradeBadge{border-radius:5px;font-family:"Shippori Mincho","Noto Serif TC",serif;
+ box-shadow:inset 0 0 0 2.5px rgba(255,248,234,.9),0 6px 16px rgba(140,44,20,.3)}
+.gradeBadge.tier-top,.gradeBadge.tier-good{background:linear-gradient(160deg,#dd4a28,var(--shu2))}
+.gradeBadge.tier-midgood{background:linear-gradient(160deg,#d9762e,#a85414)}
+.gradeBadge.tier-flat{background:linear-gradient(160deg,var(--yamabuki),var(--kincha));color:#fff8ea}
+.gradeBadge.tier-low{background:linear-gradient(160deg,var(--wakatake),#4c7259);color:#f2f7ee}
+.gradeBadge.tier-bad{background:linear-gradient(160deg,#3a3f47,#1e2126);color:#e8e2d2}
+.gradeSrc{color:var(--mut)}
+/* grade reveal: deep ai indigo ground, shu seal on kinari */
+.gradeOverlay{background:radial-gradient(600px 440px at 50% 42%,rgba(44,100,132,.92),rgba(16,34,48,.97) 74%)}
+.gradeCard .gFrom{color:#b9cfdd}
+.gradeCard .gLead{color:#f6f0df;font-family:"Shippori Mincho","Noto Serif TC",serif}
+.seal{border-radius:10px;font-family:"Shippori Mincho","Noto Serif TC",serif;color:#fff8ea;
+ box-shadow:inset 0 0 0 4px rgba(255,248,234,.92),inset 0 0 0 9px rgba(120,26,8,.32),
+  inset 0 0 34px rgba(90,18,4,.42),0 22px 44px rgba(0,0,0,.45)}
+.tier-top .seal,.tier-good .seal{background:linear-gradient(160deg,#e0522e,var(--shu) 58%,var(--shu2));
+ box-shadow:inset 0 0 0 4px rgba(255,248,234,.95),inset 0 0 0 9px rgba(120,26,8,.3),
+  inset 0 0 34px rgba(90,18,4,.4),0 0 54px rgba(233,168,28,.55),0 22px 44px rgba(0,0,0,.45)}
+.tier-midgood .seal{background:linear-gradient(160deg,#d9762e,#b45a16 62%,#8a420e)}
+.tier-flat .seal{background:linear-gradient(160deg,var(--yamabuki),var(--kincha) 62%,#8a6530)}
+.tier-low .seal{background:linear-gradient(160deg,var(--wakatake),#4c7259 62%,#36543f);color:#f2f7ee}
+.tier-bad .seal{background:linear-gradient(160deg,#3a3f47,#23262b 62%,#14161a);color:#e8e2d2}
+.gradeCard .gMean{color:#f6e7bd;font-family:"Shippori Mincho","Noto Serif TC",serif}
+.gradeCard .gNote{color:#b9cfdd}
+.gradeCard .openBtn{background:linear-gradient(180deg,#dd4a28,var(--shu2));border-color:rgba(255,248,234,.85);
+ color:#fff8ea;font-family:"Shippori Mincho","Noto Serif TC",serif;
+ box-shadow:0 12px 30px rgba(207,58,31,.45);animation:none}
+.gradeCard .againLink{color:#b9cfdd}
+footer{position:relative;z-index:2;color:#8a8574}
+footer a{color:var(--ai)}
+@media (max-width:520px){
+ .wrap{padding:18px 16px 48px}
+ h1{right:64px;font-size:42px;top:20px}
+ .sub{left:62px;top:30px;font-size:13px}
+ .soundToggle{top:156px;left:12px}
+ .patternStrip{margin-top:192px}
+ .wrap::before{top:420px;right:0;width:320px;height:320px}
+ .wrap::after{left:20px}
+ .result{padding:48px 22px 26px}
+}
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+
+/* v4.1 fixes: subtitle fully clear of toggle/pattern/cards; no sideways scroll */
+html,body{overflow-x:clip}
+.wrap{overflow-x:clip}
+#fx{width:100vw;height:100dvh}
+.sub{top:26px;font-size:13.5px;letter-spacing:.36em}
+.sub::before,.sub::after{height:24px;margin:7px auto}
+.patternStrip{margin-top:230px}
+.soundToggle{top:172px;left:112px}
+@media (max-width:520px){
+ .sub{top:22px;font-size:13px}
+ .patternStrip{margin-top:220px}
+ .soundToggle{top:164px;left:104px}
+}
 </style>
 </head>
 <body>
@@ -728,7 +966,7 @@ function drawLot(){
   var lot = list[Math.floor(Math.random()*list.length)];
   state.pending = { sys: state.sys, lot: lot };
   /* 籤飛出後先揭示吉凶等級（印章＋鑼聲），按「打開籤」才展開內容 */
-  setTimeout(function(){ showGrade(); }, 1150);
+  setTimeout(function(){ showGrade(); }, 1600);
 }
 function showGrade(){
   if (!state.pending) return;
@@ -793,7 +1031,10 @@ function showResult(sys, lot){
   r.innerHTML = html;
   r.classList.add('show');
   $('againBtn').addEventListener('click', reset);
-  setTimeout(function(){ r.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+  setTimeout(function(){
+    var y = r.offsetTop + document.querySelector('.wrap').offsetTop - 14;
+    window.scrollTo({top: Math.max(0, y), behavior:'smooth'});
+  }, 90);
 }
 function reset(){
   state.drawn = false; state.energy = 0; state.jitter = 0; state.pending = null;
